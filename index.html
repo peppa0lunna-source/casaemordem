@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a5f">
+<title>Casa em Ordem</title>
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --primary:#1e3a5f; --primary-light:#2d5b8e;
+  --accent:#e8871e; --green:#2e9e5b; --red:#d64545; --text:#1c2430;
+  --muted:#7a8798; --border:#e3e8ef; --shadow:0 2px 8px rgba(30,58,95,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); padding-bottom:78px; overflow-x:hidden;
+}
+header{
+  position:sticky; top:0; z-index:50; background:var(--primary); color:#fff;
+  padding:14px 16px 16px; box-shadow:0 2px 10px rgba(0,0,0,.12);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+header .head-left{flex:1; min-width:0}
+header h1{margin:0; font-size:17px; font-weight:600; letter-spacing:.2px; display:flex; align-items:center; gap:8px}
+header .sub{font-size:11.5px; opacity:.75; margin-top:3px}
+header .share-btn{
+  background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+  color:#fff; width:40px; height:40px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; transition:.15s; flex-shrink:0;
+}
+header .share-btn:active{transform:scale(.92); background:rgba(255,255,255,.25)}
+
+/* ============ CARROSSEL ============ */
+#banner-carousel{
+  margin:12px 14px; position:relative;
+  display:none;
+}
+#banner-carousel.visible{display:block}
+.carousel-viewport{
+  overflow:hidden; border-radius:16px;
+  box-shadow:0 6px 20px rgba(255,230,0,.35);
+}
+.carousel-track{
+  display:flex;
+  transition:transform .45s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+.carousel-slide{min-width:100%; flex-shrink:0}
+
+.ml-banner{
+  display:block; text-decoration:none; color:#2d3277;
+  background:linear-gradient(135deg,#ffe600 0%,#ffd700 50%,#ffc400 100%);
+  border-radius:16px; overflow:hidden; position:relative;
+  padding:16px 16px 14px;
+  min-height:132px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+.ml-banner::before{
+  content:""; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);
+  animation:shine 3.2s infinite; pointer-events:none; z-index:1;
+}
+@keyframes shine{
+  0%{transform:translateX(-100%) rotate(45deg)}
+  60%,100%{transform:translateX(100%) rotate(45deg)}
+}
+.ml-banner::after{
+  content:""; position:absolute; right:-30px; bottom:-30px;
+  width:130px; height:130px; border-radius:50%;
+  background:rgba(255,255,255,.18); z-index:0;
+}
+.ml-top{
+  display:flex; align-items:center; justify-content:space-between;
+  position:relative; z-index:2; margin-bottom:8px;
+}
+.ml-logo{
+  display:flex; align-items:center; gap:6px;
+  background:#2d3277; color:#ffe600;
+  padding:4px 10px; border-radius:20px;
+  font-size:10.5px; font-weight:800; letter-spacing:.4px;
+  text-transform:uppercase;
+}
+.ml-logo .heart{font-size:12px}
+.ml-badge{
+  background:#d64545; color:#fff;
+  font-size:9.5px; font-weight:800; padding:3px 8px;
+  border-radius:20px; letter-spacing:.5px; text-transform:uppercase;
+  animation:pulse 1.6s infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+}
+.ml-title{
+  font-size:20px; font-weight:900; line-height:1.15;
+  color:#2d3277; margin:0 0 4px; letter-spacing:-.3px;
+  position:relative; z-index:2;
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.ml-sub{
+  font-size:12.5px; color:#4a4f8a; font-weight:600;
+  line-height:1.35; margin:0 0 12px;
+  position:relative; z-index:2;
+}
+.ml-cta-row{
+  display:flex; align-items:center; justify-content:space-between;
+  position:relative; z-index:2; gap:8px;
+}
+.ml-cta{
+  background:#2d3277; color:#ffe600;
+  font-size:13px; font-weight:800;
+  padding:9px 20px; border-radius:24px;
+  box-shadow:0 3px 10px rgba(45,50,119,.35);
+  display:inline-flex; align-items:center; gap:6px;
+  animation:pulse 1.8s infinite;
+  letter-spacing:.2px;
+}
+.ml-frete{
+  font-size:11px; font-weight:700; color:#2d3277;
+  display:flex; align-items:center; gap:4px;
+}
+
+/* Botão compartilhar oferta (fora do link) */
+.slide-share-wrap{
+  position:relative;
+}
+.slide-share-btn{
+  position:absolute; top:8px; right:8px; z-index:20;
+  width:32px; height:32px; border-radius:50%;
+  background:rgba(255,255,255,.92); border:none;
+  color:#2d3277; font-size:15px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+  transition:.15s;
+}
+.slide-share-btn:active{transform:scale(.88)}
+.slide-share-btn:hover{background:#fff}
+
+.carousel-dots{
+  display:flex; justify-content:center; gap:6px; margin-top:8px;
+}
+.carousel-dots button{
+  width:8px; height:8px; border-radius:50%; border:none; padding:0;
+  background:#d0d7e0; cursor:pointer; transition:.2s;
+}
+.carousel-dots button.active{
+  background:#e8871e; width:22px; border-radius:20px;
+}
+.carousel-close{
+  position:absolute; top:-6px; right:-6px; z-index:10;
+  width:24px; height:24px; border-radius:50%; border:none;
+  background:#fff; color:#7a8798; font-size:14px; line-height:1;
+  box-shadow:0 2px 6px rgba(0,0,0,.18); cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.carousel-close:active{transform:scale(.9)}
+
+main{padding:0 14px 10px}
+.card{
+  background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px;
+  box-shadow:var(--shadow); border:1px solid var(--border);
+}
+.card h2{margin:0 0 10px; font-size:14.5px; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:7px}
+.card h2 .ico{font-size:16px}
+
+input,select,button{font-family:inherit; font-size:14px}
+input[type=text],input[type=number],input[type=date],select{
+  width:100%; padding:11px 12px; border:1.5px solid var(--border); border-radius:10px;
+  background:#fafbfc; color:var(--text); outline:none; transition:border .15s;
+}
+input:focus,select:focus{border-color:var(--primary-light); background:#fff}
+label{display:block; font-size:11.5px; color:var(--muted); margin:9px 0 5px; font-weight:600; text-transform:uppercase; letter-spacing:.4px}
+.row{display:flex; gap:8px}
+.row>*{flex:1; min-width:0}
+.btn{
+  border:none; border-radius:10px; padding:12px 16px; font-weight:600; cursor:pointer;
+  background:var(--primary); color:#fff; transition:opacity .15s, transform .1s;
+}
+.btn:active{transform:scale(.98); opacity:.9}
+.btn.accent{background:var(--accent)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#eef2f7; color:var(--primary)}
+.btn.sm{padding:8px 12px; font-size:12.5px; border-radius:8px}
+.btn.block{width:100%; margin-top:10px}
+
+.item{
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid var(--border); animation:fade .2s;
+}
+.item:last-child{border-bottom:none}
+@keyframes fade{from{opacity:0; transform:translateY(-4px)}to{opacity:1}}
+.item .info{flex:1; min-width:0}
+.item .name{font-size:14px; font-weight:600; word-break:break-word}
+.item .meta{font-size:11.5px; color:var(--muted); margin-top:2px}
+.item .val{font-size:13.5px; font-weight:700; color:var(--primary); white-space:nowrap}
+.item .del{
+  background:none; border:none; color:var(--red); font-size:19px; padding:4px 6px; cursor:pointer; line-height:1;
+}
+.empty{text-align:center; color:var(--muted); font-size:13px; padding:18px 0; font-style:italic}
+
+.chk{width:22px; height:22px; border-radius:6px; border:2px solid #c3ccd8; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; font-size:14px; color:#fff; transition:.15s}
+.chk.on{background:var(--green); border-color:var(--green)}
+.done .name{text-decoration:line-through; color:var(--muted)}
+
+.badge{font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:.3px}
+.badge.ok{background:#e3f6ec; color:var(--green)}
+.badge.warn{background:#fff3d6; color:#b37400}
+.badge.late{background:#fde3e3; color:var(--red)}
+.badge.info{background:#e6eef8; color:var(--primary-light)}
+
+nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:#fff; border-top:1px solid var(--border);
+  display:flex; padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -2px 12px rgba(0,0,0,.06);
+}
+nav button{
+  flex:1; background:none; border:none; display:flex; flex-direction:column;
+  align-items:center; gap:2px; padding:6px 0; color:var(--muted);
+  font-size:9.5px; font-weight:600; cursor:pointer; transition:color .15s;
+}
+nav button .ni{font-size:19px; line-height:1}
+nav button.active{color:var(--primary)}
+nav button.active .ni{transform:scale(1.1)}
+
+.view{display:none; animation:fade .25s}
+.view.active{display:block}
+
+.total-box{
+  background:linear-gradient(135deg,#1e3a5f,#2d5b8e); color:#fff; border-radius:14px;
+  padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.total-box .lbl{font-size:11.5px; opacity:.8; text-transform:uppercase; letter-spacing:.6px}
+.total-box .num{font-size:26px; font-weight:700; margin-top:4px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.mini{background:#f7f9fc; border:1px solid var(--border); border-radius:10px; padding:10px 12px}
+.mini .l{font-size:10.5px; color:var(--muted); text-transform:uppercase; font-weight:600; letter-spacing:.3px}
+.mini .v{font-size:16px; font-weight:700; color:var(--primary); margin-top:2px}
+
+.bar{height:9px; background:#e8edf3; border-radius:20px; overflow:hidden; margin-top:6px}
+.bar>i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),#f5a623); border-radius:20px}
+
+.toast{
+  position:fixed; bottom:92px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:#1c2430; color:#fff; padding:11px 20px; border-radius:24px; font-size:13px;
+  opacity:0; pointer-events:none; transition:.25s; z-index:200; white-space:nowrap; max-width:90vw;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+/* Modal de compartilhar (fallback) */
+.share-modal{
+  position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:300;
+  display:none; align-items:flex-end; justify-content:center;
+  animation:fade .2s;
+}
+.share-modal.show{display:flex}
+.share-sheet{
+  background:#fff; width:100%; max-width:480px;
+  border-radius:20px 20px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  animation:slideUp .25s;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.share-sheet h3{margin:0 0 14px; font-size:16px; color:var(--primary); text-align:center}
+.share-options{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px}
+.share-opt{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:#f7f9fc; border:1px solid var(--border); border-radius:12px;
+  padding:12px 4px; cursor:pointer; transition:.15s; font-size:11px; color:var(--text); font-weight:600;
+}
+.share-opt:active{transform:scale(.94)}
+.share-opt .ico{font-size:22px}
+.share-cancel{
+  width:100%; background:#eef2f7; color:var(--primary);
+  border:none; border-radius:12px; padding:13px; font-weight:700; font-size:14px; cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-left">
+    <h1>🏠 Casa em Ordem</h1>
+    <div class="sub" id="hoje"></div>
+  </div>
+  <button class="share-btn" onclick="compartilharApp()" title="Compartilhar app" aria-label="Compartilhar app">📤</button>
+</header>
+
+<div id="banner-carousel">
+  <button class="carousel-close" onclick="fecharCarrossel()" title="Fechar">✕</button>
+  <div class="carousel-viewport">
+    <div class="carousel-track" id="carousel-track"></div>
+  </div>
+  <div class="carousel-dots" id="carousel-dots"></div>
+</div>
+
+<main>
+
+  <section class="view active" id="v-compras">
+    <div class="card">
+      <h2><span class="ico">🛒</span> Adicionar produto</h2>
+      <label>Produto</label>
+      <input type="text" id="c-nome" placeholder="Ex: Arroz 5kg">
+      <div class="row">
+        <div><label>Qtd</label><input type="number" id="c-qtd" value="1" min="1" step="1"></div>
+        <div><label>Preço unit. (R$)</label><input type="number" id="c-preco" placeholder="0,00" step="0.01" min="0"></div>
+      </div>
+      <button class="btn block" onclick="addCompra()">+ Adicionar à lista</button>
+    </div>
+    <div class="total-box">
+      <div class="lbl">Total estimado da lista</div>
+      <div class="num" id="c-total">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📋</span> Itens <span id="c-count" class="badge info">0</span></h2>
+      <div id="c-lista"></div>
+      <button class="btn ghost block" onclick="limparCompras()">Limpar lista</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-despesas">
+    <div class="card">
+      <h2><span class="ico">💵</span> Nova despesa</h2>
+      <label>Descrição</label>
+      <input type="text" id="d-desc" placeholder="Ex: Conta de luz">
+      <div class="row">
+        <div><label>Categoria</label>
+          <select id="d-cat">
+            <option>Água</option><option>Luz</option><option>Internet</option>
+            <option>Aluguel</option><option>Gás</option><option>Mercado</option>
+            <option>Limpeza</option><option>Outros</option>
+          </select>
+        </div>
+        <div><label>Valor (R$)</label><input type="number" id="d-val" placeholder="0,00" step="0.01" min="0"></div>
+      </div>
+      <label>Data</label>
+      <input type="date" id="d-data">
+      <button class="btn block" onclick="addDespesa()">+ Registrar despesa</button>
+    </div>
+    <div class="total-box">
+      <div class="lbl">Gastos do mês atual</div>
+      <div class="num" id="d-total">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🧾</span> Despesas registradas</h2>
+      <div id="d-lista"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-contas">
+    <div class="card">
+      <h2><span class="ico">📅</span> Nova conta a pagar</h2>
+      <label>Conta</label>
+      <input type="text" id="p-nome" placeholder="Ex: Internet Vivo">
+      <div class="row">
+        <div><label>Valor (R$)</label><input type="number" id="p-val" placeholder="0,00" step="0.01" min="0"></div>
+        <div><label>Vencimento</label><input type="date" id="p-venc"></div>
+      </div>
+      <button class="btn block" onclick="addConta()">+ Adicionar conta</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">⏰</span> Contas pendentes</h2>
+      <div id="p-lista"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-estoque">
+    <div class="card">
+      <h2><span class="ico">📦</span> Adicionar ao estoque</h2>
+      <label>Item</label>
+      <input type="text" id="e-nome" placeholder="Ex: Detergente">
+      <div class="row">
+        <div><label>Categoria</label>
+          <select id="e-cat">
+            <option>Alimentos</option><option>Limpeza</option><option>Higiene</option>
+            <option>Bebidas</option><option>Outros</option>
+          </select>
+        </div>
+        <div><label>Quantidade</label><input type="number" id="e-qtd" value="1" min="0" step="1"></div>
+      </div>
+      <button class="btn block" onclick="addEstoque()">+ Adicionar item</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🗃️</span> Itens em estoque</h2>
+      <div id="e-lista"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-tarefas">
+    <div class="card">
+      <h2><span class="ico">✅</span> Nova tarefa</h2>
+      <label>Atividade doméstica</label>
+      <input type="text" id="t-nome" placeholder="Ex: Lavar roupa">
+      <label>Prioridade</label>
+      <select id="t-prio">
+        <option value="Baixa">Baixa</option>
+        <option value="Média" selected>Média</option>
+        <option value="Alta">Alta</option>
+      </select>
+      <button class="btn block" onclick="addTarefa()">+ Adicionar tarefa</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📝</span> Tarefas <span id="t-count" class="badge info">0</span></h2>
+      <div id="t-lista"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-relatorios">
+    <div class="total-box">
+      <div class="lbl">Total de gastos no mês</div>
+      <div class="num" id="r-total">R$ 0,00</div>
+    </div>
+    <div class="grid2">
+      <div class="mini"><div class="l">Compras</div><div class="v" id="r-compras">R$ 0,00</div></div>
+      <div class="mini"><div class="l">Despesas</div><div class="v" id="r-despesas">R$ 0,00</div></div>
+      <div class="mini"><div class="l">Contas pendentes</div><div class="v" id="r-pend">0</div></div>
+      <div class="mini"><div class="l">Itens no estoque</div><div class="v" id="r-est">0</div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2><span class="ico">📊</span> Gastos por categoria (mês)</h2>
+      <div id="r-cats"></div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📈</span> Últimos 6 meses</h2>
+      <div id="r-meses"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-backup">
+    <div class="card">
+      <h2><span class="ico">💾</span> Exportar dados</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5">
+        Gere um arquivo de backup com todos os seus dados para guardar com segurança.
+      </p>
+      <button class="btn green block" onclick="exportar()">⬇️ Exportar backup (.json)</button>
+      <button class="btn ghost block" onclick="copiarBackup()">📋 Copiar dados</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📥</span> Importar dados</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5">
+        Restaure um backup anterior. Isso substituirá os dados atuais.
+      </p>
+      <input type="file" id="file-input" accept=".json" style="display:none" onchange="importar(event)">
+      <button class="btn accent block" onclick="document.getElementById('file-input').click()">⬆️ Selecionar arquivo de backup</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🎯</span> Banner de ofertas</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Exibe novamente o carrossel de ofertas no topo do app.</p>
+      <button class="btn accent block" onclick="reabrirCarrossel()">🔄 Mostrar ofertas novamente</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📤</span> Compartilhar o app</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Convide amigos para organizar a casa também.</p>
+      <button class="btn green block" onclick="compartilharApp()">📤 Compartilhar app</button>
+      <button class="btn ghost block" onclick="copiarLinkApp()">🔗 Copiar link do app</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🧹</span> Limpar tudo</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Remove permanentemente todos os dados salvos.</p>
+      <button class="btn red block" onclick="limparTudo()">Apagar todos os dados</button>
+    </div>
+    <div class="card">
+      <h2><span class="ico">ℹ️</span> Sobre</h2>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0">
+        <b>Casa em Ordem</b> — aplicativo offline para organizar a vida doméstica.<br>
+        Todos os dados ficam armazenados apenas neste aparelho, com total privacidade.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button class="active" data-v="compras"><span class="ni">🛒</span>Compras</button>
+  <button data-v="despesas"><span class="ni">💵</span>Despesas</button>
+  <button data-v="contas"><span class="ni">📅</span>Contas</button>
+  <button data-v="estoque"><span class="ni">📦</span>Estoque</button>
+  <button data-v="tarefas"><span class="ni">✅</span>Tarefas</button>
+  <button data-v="relatorios"><span class="ni">📊</span>Relatórios</button>
+  <button data-v="backup"><span class="ni">💾</span>Backup</button>
+</nav>
+
+<!-- Modal de compartilhamento (fallback quando Web Share não disponível) -->
+<div class="share-modal" id="share-modal" onclick="if(event.target===this)fecharModalShare()">
+  <div class="share-sheet">
+    <h3>Compartilhar via</h3>
+    <div class="share-options">
+      <div class="share-opt" onclick="shareWhats('{{LINK}}','{{TEXT}}')">
+        <span class="ico">💬</span>WhatsApp
+      </div>
+      <div class="share-opt" onclick="shareTelegram('{{LINK}}','{{TEXT}}')">
+        <span class="ico">✈️</span>Telegram
+      </div>
+      <div class="share-opt" onclick="shareEmail('{{LINK}}','{{TEXT}}')">
+        <span class="ico">📧</span>Email
+      </div>
+      <div class="share-opt" onclick="copiarTexto('{{LINK}}','{{TEXT}}')">
+        <span class="ico">📋</span>Copiar
+      </div>
+    </div>
+    <button class="share-cancel" onclick="fecharModalShare()">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   👇👇👇  CONFIGURE SEUS BANNERS DE AFILIADO AQUI  👇👇👇
+   ===================================================== */
+const BANNERS = [
+  {
+    link: "https://meli.la/2ZBJ3dn",
+    titulo: "Ofertas imperdíveis todo dia",
+    subtitulo: "Os melhores produtos com preço baixo e entrega rápida",
+    cta: "Ver ofertas",
+    frete: "🚚 Frete grátis em milhares de produtos"
+  },
+  {
+    link: "https://meli.la/2q5qeA6",
+    titulo: "Casa completa com desconto",
+    subtitulo: "Eletrodomésticos, utilidades e muito mais com até 50% OFF",
+    cta: "Aproveitar agora",
+    frete: "💳 Parcele em até 12x sem juros"
+  },
+  {
+    link: "https://meli.la/16MqS5j",
+    titulo: "Promoções relâmpago",
+    subtitulo: "Ofertas por tempo limitado — corre que acaba",
+    cta: "Correr para oferta",
+    frete: "⚡ Descontos que não duram muito"
+  }
+];
+
+/* =====================================================
+   CONFIGURAÇÃO DO COMPARTILHAR
+   ===================================================== */
+const APP_NAME = "Casa em Ordem";
+const APP_DESC = "Organize a vida doméstica: lista de compras, despesas, contas, estoque, tarefas e relatórios — tudo offline no seu celular!";
+const APP_URL = window.location.href.startsWith('http') ? window.location.href : "https://seu-dominio-aqui.com/casa-em-ordem"; // ← troque pelo link real quando hospedar
+
+/* ============ CARROSSEL ============ */
+let carouselIndex = 0;
+let carouselTimer = null;
+const AUTO_ROTATE_MS = 5000;
+
+function renderCarrossel(){
+  const track = $('carousel-track');
+  const dots = $('carousel-dots');
+  if(!BANNERS.length){ $('banner-carousel').style.display = 'none'; return; }
+  $('banner-carousel').classList.add('visible');
+
+  track.innerHTML = BANNERS.map((b, idx) => `
+    <div class="carousel-slide">
+      <div class="slide-share-wrap">
+        <button class="slide-share-btn" onclick="event.preventDefault();event.stopPropagation();shareOferta(${idx})" title="Compartilhar oferta" aria-label="Compartilhar oferta">📤</button>
+        <a href="${b.link}" target="_blank" rel="noopener sponsored" class="ml-banner">
+          <div class="ml-top">
+            <div class="ml-logo"><span class="heart">💛</span> Mercado Livre</div>
+            <div class="ml-badge">🔥 Oferta</div>
+          </div>
+          <div class="ml-title">${esc(b.titulo)}</div>
+          <div class="ml-sub">${esc(b.subtitulo)}</div>
+          <div class="ml-cta-row">
+            <span class="ml-frete">${esc(b.frete)}</span>
+            <span class="ml-cta">${esc(b.cta)} →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  dots.innerHTML = BANNERS.map((_,i) =>
+    `<button onclick="irParaSlide(${i})" aria-label="Banner ${i+1}"></button>`
+  ).join('');
+
+  irParaSlide(0);
+  iniciarAutoRotate();
+}
+
+function irParaSlide(i){
+  carouselIndex = i;
+  const track = $('carousel-track');
+  track.style.transform = `translateX(-${i*100}%)`;
+  document.querySelectorAll('#carousel-dots button').forEach((d,idx)=>{
+    d.classList.toggle('active', idx === i);
+  });
+  reiniciarAutoRotate();
+}
+function proximoSlide(){ irParaSlide((carouselIndex + 1) % BANNERS.length); }
+function iniciarAutoRotate(){
+  pararAutoRotate();
+  if(BANNERS.length > 1) carouselTimer = setInterval(proximoSlide, AUTO_ROTATE_MS);
+}
+function pararAutoRotate(){
+  if(carouselTimer){ clearInterval(carouselTimer); carouselTimer = null; }
+}
+function reiniciarAutoRotate(){ iniciarAutoRotate(); }
+
+function setupCarouselInteractions(){
+  const vp = document.querySelector('.carousel-viewport');
+  if(!vp) return;
+  vp.addEventListener('touchstart', pararAutoRotate, {passive:true});
+  vp.addEventListener('touchend', reiniciarAutoRotate);
+  vp.addEventListener('mouseenter', pararAutoRotate);
+  vp.addEventListener('mouseleave', reiniciarAutoRotate);
+  let startX = 0, dragging = false;
+  vp.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dragging = true; }, {passive:true});
+  vp.addEventListener('touchend', e => {
+    if(!dragging) return; dragging = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    if(Math.abs(dx) > 45){
+      if(dx < 0) irParaSlide((carouselIndex + 1) % BANNERS.length);
+      else irParaSlide((carouselIndex - 1 + BANNERS.length) % BANNERS.length);
+    }
+  }, {passive:true});
+}
+function fecharCarrossel(){
+  pararAutoRotate();
+  $('banner-carousel').classList.remove('visible');
+  try{ localStorage.setItem('casaEmOrdem_bannerClosed','1'); }catch(e){}
+}
+function reabrirCarrossel(){
+  try{ localStorage.removeItem('casaEmOrdem_bannerClosed'); }catch(e){}
+  $('banner-carousel').classList.add('visible');
+  renderCarrossel();
+  setupCarouselInteractions();
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('Ofertas reabertas');
+}
+
+/* =====================================================
+   COMPARTILHAR
+   ===================================================== */
+async function compartilharApp(){
+  const text = `${APP_NAME}\n${APP_DESC}\n\n${APP_URL}`;
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: APP_NAME,
+        text: APP_DESC,
+        url: APP_URL
+      });
+      return;
+    }catch(e){
+      if(e.name === 'AbortError') return; // usuário cancelou
+      // continua para fallback
+    }
+  }
+  abrirModalShare(APP_URL, `${APP_NAME} — ${APP_DESC}`);
+}
+
+async function shareOferta(idx){
+  const b = BANNERS[idx];
+  if(!b) return;
+  const text = `🔥 ${b.titulo}\n${b.subtitulo}\n\n${b.link}`;
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: b.titulo,
+        text: `${b.titulo}\n${b.subtitulo}`,
+        url: b.link
+      });
+      return;
+    }catch(e){
+      if(e.name === 'AbortError') return;
+    }
+  }
+  abrirModalShare(b.link, text);
+}
+
+function abrirModalShare(link, text){
+  const modal = $('share-modal');
+  // Atualiza os handlers com os valores corretos
+  const opts = modal.querySelectorAll('.share-opt');
+  opts[0].setAttribute('onclick', `shareWhats('${escAttr(link)}','${escAttr(text)}')`);
+  opts[1].setAttribute('onclick', `shareTelegram('${escAttr(link)}','${escAttr(text)}')`);
+  opts[2].setAttribute('onclick', `shareEmail('${escAttr(link)}','${escAttr(text)}')`);
+  opts[3].setAttribute('onclick', `copiarTexto('${escAttr(link)}','${escAttr(text)}')`);
+  modal.classList.add('show');
+}
+function fecharModalShare(){ $('share-modal').classList.remove('show'); }
+
+function shareWhats(link, text){
+  const msg = encodeURIComponent(`${text}\n\n${link}`);
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+  fecharModalShare();
+}
+function shareTelegram(link, text){
+  const msg = encodeURIComponent(`${text}\n\n${link}`);
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`, '_blank');
+  fecharModalShare();
+}
+function shareEmail(link, text){
+  const subject = encodeURIComponent(APP_NAME);
+  const body = encodeURIComponent(`${text}\n\n${link}`);
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  fecharModalShare();
+}
+function copiarTexto(link, text){
+  const full = `${text}\n\n${link}`;
+  copiarParaClipboard(full, 'Link copiado!');
+  fecharModalShare();
+}
+async function copiarLinkApp(){
+  const text = `${APP_NAME}\n${APP_DESC}\n\n${APP_URL}`;
+  copiarParaClipboard(text, 'Link do app copiado!');
+}
+function copiarParaClipboard(txt, msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(msg), ()=>fallbackCopy(txt, msg));
+  } else {
+    fallbackCopy(txt, msg);
+  }
+}
+function fallbackCopy(txt, msg){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(msg); }
+  catch(e){ toast('Não foi possível copiar'); }
+  document.body.removeChild(ta);
+}
+function escAttr(s){
+  return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+}
+
+/* ============ ARMAZENAMENTO ============ */
+const KEY = 'casaEmOrdem_v1';
+let db = { compras: [], despesas: [], contas: [], estoque: [], tarefas: [] };
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) db = Object.assign(db, JSON.parse(raw));
+  }catch(e){ console.warn('Erro ao carregar', e); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ toast('Erro ao salvar dados'); }
+}
+
+/* ============ UTIL ============ */
+const $ = id => document.getElementById(id);
+const fmt = n => 'R$ ' + (Number(n)||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hojeISO = () => new Date().toISOString().slice(0,10);
+
+let toastT;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ============ NAVEGAÇÃO ============ */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active');
+    $('v-'+b.dataset.v).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    renderAll();
+  });
+});
+
+/* ============ COMPRAS ============ */
+function addCompra(){
+  const nome = $('c-nome').value.trim();
+  const qtd = Math.max(1, parseInt($('c-qtd').value)||1);
+  const preco = parseFloat($('c-preco').value)||0;
+  if(!nome){ toast('Informe o produto'); return; }
+  db.compras.push({id:Date.now(), nome, qtd, preco, ok:false});
+  $('c-nome').value=''; $('c-qtd').value='1'; $('c-preco').value='';
+  save(); renderCompras(); toast('Produto adicionado');
+}
+function toggleCompra(id){
+  const it = db.compras.find(x=>x.id===id); if(it){ it.ok=!it.ok; save(); renderCompras(); }
+}
+function delCompra(id){ db.compras = db.compras.filter(x=>x.id!==id); save(); renderCompras(); }
+function limparCompras(){
+  if(!db.compras.length) return;
+  if(confirm('Limpar toda a lista de compras?')){ db.compras=[]; save(); renderCompras(); toast('Lista limpa'); }
+}
+function renderCompras(){
+  const el = $('c-lista');
+  if(!db.compras.length){ el.innerHTML='<div class="empty">Nenhum produto na lista</div>'; }
+  else{
+    el.innerHTML = db.compras.map(it=>`
+      <div class="item ${it.ok?'done':''}">
+        <div class="chk ${it.ok?'on':''}" onclick="toggleCompra(${it.id})">${it.ok?'✓':''}</div>
+        <div class="info">
+          <div class="name">${esc(it.nome)}</div>
+          <div class="meta">${it.qtd} × ${fmt(it.preco)}</div>
+        </div>
+        <div class="val">${fmt(it.qtd*it.preco)}</div>
+        <button class="del" onclick="delCompra(${it.id})">✕</button>
+      </div>`).join('');
+  }
+  const total = db.compras.reduce((s,i)=>s+i.qtd*i.preco,0);
+  $('c-total').textContent = fmt(total);
+  $('c-count').textContent = db.compras.length;
+}
+
+/* ============ DESPESAS ============ */
+function addDespesa(){
+  const desc = $('d-desc').value.trim();
+  const val = parseFloat($('d-val').value);
+  const cat = $('d-cat').value;
+  const data = $('d-data').value || hojeISO();
+  if(!desc || !(val>0)){ toast('Preencha descrição e valor'); return; }
+  db.despesas.push({id:Date.now(), desc, val, cat, data});
+  $('d-desc').value=''; $('d-val').value=''; $('d-data').value='';
+  save(); renderDespesas(); toast('Despesa registrada');
+}
+function delDespesa(id){ db.despesas = db.despesas.filter(x=>x.id!==id); save(); renderDespesas(); }
+function renderDespesas(){
+  const el = $('d-lista');
+  const mes = new Date().toISOString().slice(0,7);
+  const lista = [...db.despesas].sort((a,b)=>b.data.localeCompare(a.data));
+  if(!lista.length){ el.innerHTML='<div class="empty">Nenhuma despesa registrada</div>'; }
+  else{
+    el.innerHTML = lista.map(it=>`
+      <div class="item">
+        <div class="info">
+          <div class="name">${esc(it.desc)}</div>
+          <div class="meta">${it.cat} • ${it.data.split('-').reverse().join('/')}</div>
+        </div>
+        <div class="val">${fmt(it.val)}</div>
+        <button class="del" onclick="delDespesa(${it.id})">✕</button>
+      </div>`).join('');
+  }
+  const totalMes = db.despesas.filter(d=>d.data.startsWith(mes)).reduce((s,d)=>s+d.val,0);
+  $('d-total').textContent = fmt(totalMes);
+}
+
+/* ============ CONTAS ============ */
+function addConta(){
+  const nome = $('p-nome').value.trim();
+  const val = parseFloat($('p-val').value)||0;
+  const venc = $('p-venc').value;
+  if(!nome || !venc){ toast('Informe nome e vencimento'); return; }
+  db.contas.push({id:Date.now(), nome, val, venc, pago:false});
+  $('p-nome').value=''; $('p-val').value=''; $('p-venc').value='';
+  save(); renderContas(); toast('Conta adicionada');
+}
+function toggleConta(id){
+  const c = db.contas.find(x=>x.id===id); if(c){ c.pago=!c.pago; save(); renderContas(); }
+}
+function delConta(id){ db.contas = db.contas.filter(x=>x.id!==id); save(); renderContas(); }
+function renderContas(){
+  const el = $('p-lista');
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const lista = [...db.contas].sort((a,b)=>a.venc.localeCompare(b.venc));
+  if(!lista.length){ el.innerHTML='<div class="empty">Nenhuma conta cadastrada</div>'; }
+  else{
+    el.innerHTML = lista.map(c=>{
+      const dv = new Date(c.venc+'T00:00:00');
+      const dias = Math.round((dv-hoje)/86400000);
+      let badge;
+      if(c.pago) badge = '<span class="badge ok">Paga</span>';
+      else if(dias < 0) badge = `<span class="badge late">Vencida ${Math.abs(dias)}d</span>`;
+      else if(dias === 0) badge = '<span class="badge late">Vence hoje</span>';
+      else if(dias <= 3) badge = `<span class="badge warn">Em ${dias}d</span>`;
+      else badge = `<span class="badge info">Em ${dias}d</span>`;
+      return `
+      <div class="item ${c.pago?'done':''}">
+        <div class="chk ${c.pago?'on':''}" onclick="toggleConta(${c.id})">${c.pago?'✓':''}</div>
+        <div class="info">
+          <div class="name">${esc(c.nome)}</div>
+          <div class="meta">Vence ${c.venc.split('-').reverse().join('/')} ${badge}</div>
+        </div>
+        <div class="val">${fmt(c.val)}</div>
+        <button class="del" onclick="delConta(${c.id})">✕</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ============ ESTOQUE ============ */
+function addEstoque(){
+  const nome = $('e-nome').value.trim();
+  const qtd = parseInt($('e-qtd').value)||0;
+  const cat = $('e-cat').value;
+  if(!nome){ toast('Informe o item'); return; }
+  const ex = db.estoque.find(x=>x.nome.toLowerCase()===nome.toLowerCase() && x.cat===cat);
+  if(ex){ ex.qtd += qtd; }
+  else{ db.estoque.push({id:Date.now(), nome, qtd, cat}); }
+  $('e-nome').value=''; $('e-qtd').value='1';
+  save(); renderEstoque(); toast('Estoque atualizado');
+}
+function alterarEstoque(id, d){
+  const it = db.estoque.find(x=>x.id===id); if(!it) return;
+  it.qtd = Math.max(0, it.qtd + d);
+  save(); renderEstoque();
+}
+function delEstoque(id){ db.estoque = db.estoque.filter(x=>x.id!==id); save(); renderEstoque(); }
+function renderEstoque(){
+  const el = $('e-lista');
+  if(!db.estoque.length){ el.innerHTML='<div class="empty">Estoque vazio</div>'; }
+  else{
+    const lista = [...db.estoque].sort((a,b)=>a.nome.localeCompare(b.nome));
+    el.innerHTML = lista.map(it=>{
+      const low = it.qtd <= 1;
+      return `
+      <div class="item">
+        <div class="info">
+          <div class="name">${esc(it.nome)} ${low?'<span class="badge warn">Baixo</span>':''}</div>
+          <div class="meta">${it.cat}</div>
+        </div>
+        <button class="btn ghost sm" onclick="alterarEstoque(${it.id},-1)">−</button>
+        <div class="val" style="min-width:26px;text-align:center">${it.qtd}</div>
+        <button class="btn ghost sm" onclick="alterarEstoque(${it.id},1)">+</button>
+        <button class="del" onclick="delEstoque(${it.id})">✕</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ============ TAREFAS ============ */
+function addTarefa(){
+  const nome = $('t-nome').value.trim();
+  const prio = $('t-prio').value;
+  if(!nome){ toast('Informe a tarefa'); return; }
+  db.tarefas.push({id:Date.now(), nome, prio, ok:false});
+  $('t-nome').value='';
+  save(); renderTarefas(); toast('Tarefa adicionada');
+}
+function toggleTarefa(id){
+  const t = db.tarefas.find(x=>x.id===id); if(t){ t.ok=!t.ok; save(); renderTarefas(); }
+}
+function delTarefa(id){ db.tarefas = db.tarefas.filter(x=>x.id!==id); save(); renderTarefas(); }
+function renderTarefas(){
+  const el = $('t-lista');
+  const ordem = {Alta:0, 'Média':1, Baixa:2};
+  const lista = [...db.tarefas].sort((a,b)=>(a.ok-b.ok) || (ordem[a.prio]-ordem[b.prio]));
+  if(!lista.length){ el.innerHTML='<div class="empty">Nenhuma tarefa</div>'; }
+  else{
+    const cls = {'Alta':'late','Média':'warn','Baixa':'info'};
+    el.innerHTML = lista.map(t=>`
+      <div class="item ${t.ok?'done':''}">
+        <div class="chk ${t.ok?'on':''}" onclick="toggleTarefa(${t.id})">${t.ok?'✓':''}</div>
+        <div class="info">
+          <div class="name">${esc(t.nome)}</div>
+          <div class="meta"><span class="badge ${cls[t.prio]}">${t.prio}</span></div>
+        </div>
+        <button class="del" onclick="delTarefa(${t.id})">✕</button>
+      </div>`).join('');
+  }
+  $('t-count').textContent = db.tarefas.filter(t=>!t.ok).length + ' pend.';
+}
+
+/* ============ RELATÓRIOS ============ */
+function renderRelatorios(){
+  const mes = new Date().toISOString().slice(0,7);
+  const despMes = db.despesas.filter(d=>d.data.startsWith(mes));
+  const totalDesp = despMes.reduce((s,d)=>s+d.val,0);
+  const totalComp = db.compras.reduce((s,i)=>s+i.qtd*i.preco,0);
+  $('r-total').textContent = fmt(totalDesp + totalComp);
+  $('r-compras').textContent = fmt(totalComp);
+  $('r-despesas').textContent = fmt(totalDesp);
+  $('r-pend').textContent = db.contas.filter(c=>!c.pago).length;
+  $('r-est').textContent = db.estoque.reduce((s,i)=>s+i.qtd,0);
+
+  const cats = {};
+  despMes.forEach(d=>{ cats[d.cat] = (cats[d.cat]||0) + d.val; });
+  const maxV = Math.max(1, ...Object.values(cats));
+  const elC = $('r-cats');
+  const entries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){ elC.innerHTML = '<div class="empty">Sem despesas no mês</div>'; }
+  else{
+    elC.innerHTML = entries.map(([c,v])=>`
+      <div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span style="font-weight:600">${esc(c)}</span>
+          <span style="color:var(--primary);font-weight:700">${fmt(v)}</span>
+        </div>
+        <div class="bar"><i style="width:${(v/maxV*100).toFixed(1)}%"></i></div>
+      </div>`).join('');
+  }
+
+  const elM = $('r-meses');
+  const meses = [];
+  for(let i=5;i>=0;i--){
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-i);
+    const k = d.toISOString().slice(0,7);
+    const total = db.despesas.filter(x=>x.data.startsWith(k)).reduce((s,x)=>s+x.val,0);
+    meses.push({k, total, nome:d.toLocaleDateString('pt-BR',{month:'short'})});
+  }
+  const maxM = Math.max(1, ...meses.map(m=>m.total));
+  elM.innerHTML = meses.map(m=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px">
+        <span style="text-transform:capitalize">${m.nome}</span>
+        <span style="font-weight:700">${fmt(m.total)}</span>
+      </div>
+      <div class="bar"><i style="width:${(m.total/maxM*100).toFixed(1)}%"></i></div>
+    </div>`).join('');
+}
+
+/* ============ BACKUP ============ */
+function exportar(){
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'casa-em-ordem-backup-' + hojeISO() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exportado');
+}
+function copiarBackup(){
+  const txt = JSON.stringify(db);
+  copiarParaClipboard(txt, 'Dados copiados');
+}
+function importar(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(typeof data !== 'object') throw 0;
+      db = Object.assign({compras:[],despesas:[],contas:[],estoque:[],tarefas:[]}, data);
+      save(); renderAll(); toast('Backup restaurado');
+    }catch(err){ toast('Arquivo inválido'); }
+    ev.target.value='';
+  };
+  reader.readAsText(file);
+}
+function limparTudo(){
+  if(confirm('Apagar TODOS os dados permanentemente?')){
+    db = {compras:[],despesas:[],contas:[],estoque:[],tarefas:[]};
+    save(); renderAll(); toast('Dados apagados');
+  }
+}
+
+/* ============ RENDER GERAL ============ */
+function renderAll(){
+  renderCompras();
+  renderDespesas();
+  renderContas();
+  renderEstoque();
+  renderTarefas();
+  renderRelatorios();
+}
+
+/* ============ INICIALIZAÇÃO ============ */
+(function init(){
+  load();
+  $('d-data').value = hojeISO();
+  $('hoje').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  renderCarrossel();
+  setupCarouselInteractions();
+  try{
+    if(localStorage.getItem('casaEmOrdem_bannerClosed') === '1'){
+      $('banner-carousel').classList.remove('visible');
+      pararAutoRotate();
+    }
+  }catch(e){}
+  renderAll();
+})();
+</script>
+</body>
+</html>
